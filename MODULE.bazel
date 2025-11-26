@@ -1,0 +1,19 @@
+bazel_dep(name = "rules_python", version = "1.7.0")
+bazel_dep(name = "platforms", version = "1.0.0")
+bazel_dep(name = "rules_license", version = "1.0.0")
+bazel_dep(name = "nanobind_bazel", version = "2.9.2")
+bazel_dep(name = "abseil-cpp", version = "20250814.1", repo_name = "com_google_absl")
+
+python = use_extension("@rules_python//python/extensions:python.bzl", "python")
+python.toolchain(python_version = "3.14", is_default = True)
+
+pip = use_extension("@rules_python//python/extensions:pip.bzl", "pip")
+pip.parse(
+    hub_name = "pypi",
+    python_version = "3.14",
+    requirements_lock = "//nanobind_abseil:requirements.txt",
+)
+use_repo(pip, "pypi")
+
+internal_configure = use_extension("@nanobind_bazel//:internal_configure.bzl", "internal_configure_extension")
+use_repo(internal_configure, "nanobind")
